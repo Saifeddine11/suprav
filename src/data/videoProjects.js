@@ -75,8 +75,8 @@ const NEW_REALISATION_VIDEOS = [
 ]
 
 /**
- * Productions récentes — pour l’instant dans le bandeau de /votre-projet uniquement (ni l’accueil
- * ni /realisations). Les déplacer dans NEW_REALISATION_VIDEOS les affiche partout.
+ * Productions récentes — dans le hero de l’accueil et le bandeau de /votre-projet, pas dans
+ * /realisations. Les déplacer dans NEW_REALISATION_VIDEOS les affiche partout.
  */
 const LANDING_REALISATION_VIDEOS = [
   {
@@ -156,6 +156,46 @@ const LANDING_REALISATION_VIDEOS = [
     sector: 'Fitness',
     tags: ['Contenu', 'Vertical', '9:16'],
   },
+  {
+    id: 'video-18',
+    slug: 'mysk-villa',
+    title: 'Mysk Villa',
+    ariaLabel: 'Home tour de la villa Mysk — Supra v3',
+    sector: 'Immobilier',
+    tags: ['Home tour', 'Vertical', '9:16'],
+  },
+  {
+    id: 'video-19',
+    slug: 'villa-amelkis',
+    title: 'Villa Amelkis',
+    ariaLabel: 'Home tour d’une villa à Amelkis — Supra v3',
+    sector: 'Immobilier',
+    tags: ['Home tour', 'Vertical', '9:16'],
+  },
+  {
+    id: 'video-20',
+    slug: 'ehab-localisation-ads',
+    title: 'Ehab - Ads localisation',
+    ariaLabel: 'Vidéo publicitaire immobilière sur l’emplacement du projet — Supra v3',
+    sector: 'Immobilier',
+    tags: ['Publicité', 'Vertical', '9:16'],
+  },
+  {
+    id: 'video-21',
+    slug: 'africa-beauty-80s-ad',
+    title: 'Africa Beauty - Ads années 80',
+    ariaLabel: 'Vidéo publicitaire beauté au style années 80 — Supra v3',
+    sector: 'Beauté',
+    tags: ['Publicité', 'Vertical', '9:16'],
+  },
+  {
+    id: 'video-22',
+    slug: 'ehab-plaza',
+    title: 'Ehab Plaza',
+    ariaLabel: 'Vidéo publicitaire immobilière Ehab Plaza — Supra v3',
+    sector: 'Immobilier',
+    tags: ['Publicité', 'Vertical', '9:16'],
+  },
 ]
 
 function toVideoItem(item, videoBase = VIDEO_BASE) {
@@ -228,15 +268,18 @@ export function shuffleVideoItems(items) {
  * de `public/media/videos/realisations` encodé depuis cette source.
  */
 const LANDING_SLUGS = [
-  'faissal-ads-1', // ADS FAISSAL 1.mp4
-  'fayssal-ads-2', // Fayssal.mov
-  'gym-factory-ad', // final version gym without hook.mp4
-  'gym-factory-tour', // gym factory tour full quality.mp4
+  'gym-factory-ad', // enfantfinal version gym without hook.mp4 (« celle de l'enfant »)
+  'fayssal-ads-2', // Fayssal foot.mov
+  'ehab-plaza', // ehab plaza.mp4
+  'scultbody-video-01', // SCULTBODY 1 -V2 2.MP4
   'prime-golf-match-cut', // match cut hook_1.mp4
   'legacy-film-immobilier', // vid1.mp4
 ]
 
 const LANDING_CATALOG = [...ALL_REALISATION_VIDEOS, ...LANDING_REALISATION_VIDEOS]
+
+/** Toutes les vidéos encodées (galerie et productions récentes), pour les choisir par slug. */
+export const VIDEO_CATALOG = LANDING_CATALOG.map((item) => toVideoItem(item))
 
 export const LANDING_VIDEO_ITEMS = LANDING_SLUGS.map((slug) => {
   const item = LANDING_CATALOG.find((entry) => entry.slug === slug)
@@ -244,4 +287,26 @@ export const LANDING_VIDEO_ITEMS = LANDING_SLUGS.map((slug) => {
   return toVideoItem(item)
 })
 
-export const HOMEPAGE_VIDEO_SRCS = HOMEPAGE_VIDEO_ITEMS.map((item) => item.videoSrc)
+/** /realisations : toutes les vidéos du dossier `media/videos/Landing page videos`, dans l’ordre du dossier. */
+const REALISATIONS_SLUGS = [
+  'ehab-localisation-ads', // 4_ADS LOCALISATION- EHAB .mp4
+  'faissal-ads-1', // ADS FAISSAL 1.mp4
+  'fayssal-ads-2', // Fayssal.mov
+  'scultbody-video-01', // SCULTBODY 1 -V2 2.MP4
+  'africa-beauty-80s-ad', // VIDEO ADS 80S AFRICA BEAUTY   - HD 1080p.MOV
+  'africa-beauty-ad', // VIDEO ADS AFRICA BEAUTY  - HD 1082.MOV
+  'gym-factory-ad', // final version gym without hook.mp4
+  'gym-factory-tour', // gym factory tour full quality.mp4
+  'prime-golf-match-cut', // match cut hook_1.mp4
+  'mysk-villa', // mysk villa video.MP4
+  'legacy-film-immobilier', // vid1.mp4
+  'villa-amelkis', // villa amelkis final result.MP4
+]
+
+export const REALISATIONS_VIDEO_ITEMS = REALISATIONS_SLUGS.map((slug) => {
+  const item = VIDEO_CATALOG.find((entry) => entry.slug === slug)
+  if (!item) throw new Error(`Missing realisations video slug: ${slug}`)
+  return item
+})
+
+export const HOMEPAGE_VIDEO_SRCS =HOMEPAGE_VIDEO_ITEMS.map((item) => item.videoSrc)

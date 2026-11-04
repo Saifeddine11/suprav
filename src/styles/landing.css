@@ -1898,7 +1898,9 @@
 }
 
 .lp-finder__stage {
-  min-height: clamp(330px, 44vw, 400px);
+  /* plancher calé sur l'étape la plus courte (contact : nom + téléphone) pour éviter un grand vide
+     avant le bouton ; les étapes à 4 choix, plus hautes, s'étendent naturellement au-dessus */
+  min-height: clamp(210px, 30vw, 260px);
 }
 
 .lp-finder__step {
@@ -2124,7 +2126,12 @@
 
 .lp-finder__nav .lp-btn--accent {
   margin-left: auto;
-  padding: 0 24px;
+  padding: 14px 24px;
+  /* le long libellé du CTA (« Demander mon diagnostic… ») passe sur plusieurs lignes au lieu de
+     déborder ; sans white-space: normal, le texte insécable force le bouton hors de la carte */
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .lp-finder__microcopy {

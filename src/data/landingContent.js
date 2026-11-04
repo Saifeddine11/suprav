@@ -455,35 +455,47 @@ export const LANDING_FAQ = {
 export const FINAL_CTA = {
   title: ['Qu’est-ce que vous voulez', 'faire avancer ?'],
   text: 'Parlons de votre entreprise, de vos objectifs et de ce qui vous empêche aujourd’hui de passer au niveau supérieur.',
-  small: '30 minutes. Aucun engagement.',
+  small: '20 minutes. Aucun engagement.',
 }
 
 export const FINDER = {
   title: 'On commence par votre situation.',
   microcopy:
     'Pas de formulaire interminable. Juste les informations nécessaires pour comprendre votre besoin.',
-  submit: PRIMARY_CTA,
+  contactNote: 'Diagnostic commercial de 20 minutes, réservé aux entreprises ayant un projet concret.',
+  submit: 'Demander mon diagnostic d’acquisition avec SUPRA',
   steps: [
     {
-      id: 'service',
-      label: 'Service',
-      question: 'Quel service vous intéresse ?',
-      hint: 'Plusieurs réponses possibles',
-      multiple: true,
+      id: 'budget',
+      label: 'Budget',
+      question: 'Quel est votre budget mensuel de communication, hors dépenses publicitaires ?',
       options: [
-        { id: 'strategie', label: 'Stratégie marketing complète' },
-        { id: 'contenu', label: 'Création de contenu' },
-        { id: 'branding', label: 'Branding' },
+        { id: 'moins-2000', label: 'Moins de 2 000 €' },
+        { id: '2000-3999', label: '2 000 à 3 999 €' },
+        { id: '4000-5999', label: '4 000 à 5 999 €' },
+        { id: '6000-plus', label: '6 000 € ou plus' },
       ],
     },
     {
-      id: 'objective',
-      label: 'Objectif',
-      question: 'Quel est votre objectif principal ?',
+      id: 'timing',
+      label: 'Délai',
+      question: 'Quand souhaitez-vous commencer ?',
       options: [
-        { id: 'visibilite', label: 'Augmenter ma visibilité' },
-        { id: 'leads', label: 'Générer plus de leads qualifiés' },
-        { id: 'dubai', label: 'Développer ma présence' },
+        { id: 'immediat', label: 'Immédiatement' },
+        { id: '30-jours', label: 'Dans les 30 jours' },
+        { id: '3-mois', label: 'Dans les 3 mois' },
+        { id: 'renseignement', label: 'Simple renseignement' },
+      ],
+    },
+    {
+      id: 'role',
+      label: 'Rôle',
+      question: 'Quel est votre rôle ?',
+      options: [
+        { id: 'dirigeant', label: 'Dirigeant ou fondateur' },
+        { id: 'marketing', label: 'Directeur marketing' },
+        { id: 'operationnel', label: 'Responsable opérationnel' },
+        { id: 'autre', label: 'Autre' },
       ],
     },
     {

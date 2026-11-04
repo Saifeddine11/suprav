@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from 'react'
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion } from 'motion/react'
 import { FINAL_CTA, FINDER, FORM_ANCHOR } from '../../data/landingContent.js'
@@ -60,7 +60,7 @@ const stepVariants = {
   exit: (direction) => ({ opacity: 0, x: direction * -28 }),
 }
 
-export default function ProjectFinder({ ref }) {
+export default function ProjectFinder({ ref, anchorId = FORM_ANCHOR }) {
   const rootRef = useRef(null)
   const { animate } = useLandingMotion()
   const [stepIndex, setStepIndex] = useState(0)
@@ -75,6 +75,14 @@ export default function ProjectFinder({ ref }) {
   const focusCustomRef = useRef(false)
   const pointerPickRef = useRef(null)
   const startedRef = useRef(false)
+
+  // Ids uniques par instance : la landing affiche deux formulaires (après les vidéos et en bas).
+  const uid = useId()
+  const titleId = `${uid}-title`
+  const nameErrId = `${uid}-name-error`
+  const phoneErrId = `${uid}-phone-error`
+  const choiceErrId = `${uid}-choice-error`
+  const customErrId = `${uid}-custom-error`
 
   const step = STEPS[stepIndex]
   const isContactStep = stepIndex === LAST_INDEX
@@ -203,8 +211,9 @@ export default function ProjectFinder({ ref }) {
       setStatus('sent')
       trackLandingEvent('generate_lead', {
         form_name: 'parcours_projet',
-        project_service: (answers.service?.optionIds ?? []).join(','),
-        project_objective: answers.objective?.optionId,
+        project_budget: answers.budget?.optionId,
+        project_timing: answers.timing?.optionId,
+        project_role: answers.role?.optionId,
       })
       return
     }
@@ -287,12 +296,12 @@ export default function ProjectFinder({ ref }) {
   const transition = animate ? { duration: DURATION.fast, ease: EASE } : { duration: 0 }
 
   return (
-    <section className="lp-block lp-finder" id={FORM_ANCHOR} ref={rootRef} aria-labelledby="lp-finder-title">
+    <section className="lp-block lp-finder" id={anchorId} ref={rootRef} aria-labelledby={titleId}>
       <div className="lp-panel lp-finder__panel">
         <LandingFinderAmbient />
         <div className="lp-finder__copy">
           <Reveal>
-            <h2 className="lp-title lp-title--on-dark" id="lp-finder-title">
+            <h2 className="lp-title lp-title--on-dark" id={titleId}>
               {FINAL_CTA.title.map((line) => (
                 <span className="lp-title__line" key={line}>
                   {keepHyphenated(line)}{' '}
@@ -391,9 +400,9 @@ export default function ProjectFinder({ ref }) {
                             onChange={handleContactChange}
                             onBlur={handleContactBlur}
                             aria-invalid={Boolean(errors.name)}
-                            aria-describedby={errors.name ? 'lp-finder-name-error' : undefined}
+                            aria-describedby={errors.name ? nameErrId : undefined}
                           />
-                          {errors.name ? <span className="lp-field__error" id="lp-finder-name-error" role="alert">{errors.name}</span> : null}
+                          {errors.name ? <span className="lp-field__error" id={nameErrId} role="alert">{errors.name}</span> : null}
                         </label>
 
                         <label className="lp-field">
@@ -409,30 +418,14 @@ export default function ProjectFinder({ ref }) {
                             onChange={handleContactChange}
                             onBlur={handleContactBlur}
                             aria-invalid={Boolean(errors.phone)}
-                            aria-describedby={errors.phone ? 'lp-finder-phone-error' : undefined}
+                            aria-describedby={errors.phone ? phoneErrId : undefined}
                           />
-                          {errors.phone ? <span className="lp-field__error" id="lp-finder-phone-error" role="alert">{errors.phone}</span> : null}
+                          {errors.phone ? <span className="lp-field__error" id={phoneErrId} role="alert">{errors.phone}</span> : null}
                         </label>
 
-                        <label className="lp-field">
-                          <span className="lp-field__label">Email <em className="lp-field__optional">(facultatif)</em></span>
-                          <input
-                            name="email"
-                            type="email"
-                            inputMode="email"
-                            autoComplete="email"
-                            maxLength={120}
-                            value={contact.email}
-                            onChange={handleContactChange}
-                            onBlur={handleContactBlur}
-                            aria-invalid={Boolean(errors.email)}
-                            aria-describedby={errors.email ? 'lp-finder-email-error' : undefined}
-                          />
-                          {errors.email ? <span className="lp-field__error" id="lp-finder-email-error" role="alert">{errors.email}</span> : null}
-                        </label>
                       </div>
                     ) : (
-                      <fieldset className="lp-finder__choices" aria-describedby={errors.choice ? 'lp-finder-choice-error' : undefined}>
+                      <fieldset className="lp-finder__choices" aria-describedby={errors.choice ? choiceErrId : undefined}>
                         <legend className="lp-finder__question" tabIndex={-1} ref={questionRef}>{keepHyphenated(step.question)}</legend>
                         {step.hint ? <p className="lp-finder__question-hint">{step.hint}</p> : null}
 
@@ -496,13 +489,13 @@ export default function ProjectFinder({ ref }) {
                                 if (errors.custom) setErrors({})
                               }}
                               aria-invalid={Boolean(errors.custom)}
-                              aria-describedby={errors.custom ? 'lp-finder-custom-error' : undefined}
+                              aria-describedby={errors.custom ? customErrId : undefined}
                             />
-                            {errors.custom ? <span className="lp-field__error" id="lp-finder-custom-error" role="alert">{errors.custom}</span> : null}
+                            {errors.custom ? <span className="lp-field__error" id={customErrId} role="alert">{errors.custom}</span> : null}
                           </label>
                         ) : null}
 
-                        {errors.choice ? <p className="lp-field__error" id="lp-finder-choice-error" role="alert">{errors.choice}</p> : null}
+                        {errors.choice ? <p className="lp-field__error" id={choiceErrId} role="alert">{errors.choice}</p> : null}
                       </fieldset>
                     )}
                   </motion.div>
@@ -536,7 +529,7 @@ export default function ProjectFinder({ ref }) {
                 </motion.button>
               </div>
 
-              <p className="lp-finder__microcopy">{FINDER.microcopy}</p>
+              <p className="lp-finder__microcopy">{isContactStep && FINDER.contactNote ? FINDER.contactNote : FINDER.microcopy}</p>
             </form>
           )}
         </Reveal>

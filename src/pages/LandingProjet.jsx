@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import PageSEO from '../components/PageSEO.jsx'
 import LandingOpening from '../components/landing/LandingOpening.jsx'
-import LandingActions from '../components/landing/LandingActions.jsx'
 import LandingAdBadges from '../components/landing/LandingAdBadges.jsx'
 import LandingFooter from '../components/landing/LandingFooter.jsx'
 import LandingGrowth from '../components/landing/LandingGrowth.jsx'
@@ -19,8 +18,9 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.js'
 import '../styles/landing.css'
 
 /**
- * Landing page de conversion, dans cet ordre : identité, bandeau vidéo, deux actions,
- * le système complet, le parcours projet, puis un pied de page propre à la campagne
+ * Landing page de conversion, dans cet ordre : identité, bandeau vidéo, le parcours projet
+ * (formulaire, juste après les vidéos), le système complet, puis à nouveau le parcours projet
+ * et un pied de page propre à la campagne
  * (PageLayout reçoit `footer: null`) : WhatsApp, appel, mentions légales, sans menu du site.
  * Page de campagne : non indexée et hors sitemap tant qu’elle ne remplace pas la page d’accueil.
  *
@@ -84,7 +84,7 @@ export default function LandingProjet({ videoSection = null }) {
         </div>
       ) : null}
       <article className="lp" aria-label="Parler de votre projet avec Supra v3">
-        <LandingActions />
+        <ProjectFinder anchorId="parler-de-votre-projet-haut" />
         <LandingSystem />
         <LandingGrowth />
         <ProjectFinder />
