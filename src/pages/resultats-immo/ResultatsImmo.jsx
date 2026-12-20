@@ -1,204 +1,186 @@
-import { Link } from 'react-router-dom'
-import PageV3 from '../v3/PageV3.jsx'
-import { Swash, SwashR } from '../v3/PageHero.jsx'
-import { Btn, WaBtn } from '../v3/ui.jsx'
-import { CLIENT, CHIFFRES, SOURCE, VIDEOS, AUTRES_VIDEOS, VAGUES, OG_IMAGE } from '../../data/resultats-immo.js'
-import initResultatsImmo from './initResultatsImmo.js'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+// eslint-disable-next-line no-unused-vars
+import { motion } from 'motion/react'
+import PageSEO from '../../components/PageSEO.jsx'
+import PageLayout from '../../layouts/PageLayout.jsx'
+import MediaCloudsSection from '../../components/landing/MediaCloudsSection.jsx'
+import LandingFooter from '../../components/landing/LandingFooter.jsx'
+import { HandNote, MaskLines, Reveal, Scribble } from '../../components/landing/LandingPrimitives.jsx'
+import {
+  DURATION,
+  EASE,
+  LandingMotionContext,
+  ScrollTrigger,
+  trackLandingView,
+  useLandingEnvironment,
+  useLandingMotion,
+} from '../../components/landing/landingMotion.js'
+import { FORM_ANCHOR } from '../../data/landingContent.js'
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js'
+import {
+  CHIFFRES, CLIENT, METHODE, OG_IMAGE, OUVERTURE, PATH, SOURCE, VAGUES, VIDEOS,
+} from '../../data/resultats-immo.js'
+import ImmoFinder from './ImmoFinder.jsx'
+import '../../styles/landing.css'
 import './resultats-immo.css'
 
+/*
+ * Landing /resultats/immobilier, même structure et même suivi que /votre-projet :
+ * ouverture (titre, 3 chiffres), bandeau vidéo, formulaire, méthode, formulaire, pied de page de campagne.
+ * Suivi : ViewContent une fois par affichage, form_start / Lead dans ImmoFinder, select_content à l'ouverture
+ * d'une vidéo (MediaCloudsSection), Contact sur WhatsApp et appel (LandingFooter), cta_click sur les liens.
+ * Le premier formulaire porte l'ancre de /votre-projet : les liens du pied de page y mènent.
+ */
 const SITE = 'https://www.suprav3.com'
-const PATH = '/resultats/immobilier'
 const [CPL, LEADS, ROI] = CHIFFRES
 const sp = (s) => s.replace(/[\u00a0\u202f]/g, ' ')
 const DESC = `Meta Ads pour ${CLIENT} à Marrakech : ${sp(LEADS.affiche)} contacts acheteurs, ${sp(CPL.affiche)} par lead, ROI ${sp(ROI.affiche)}. Les vidéos publicitaires et la méthode en 3 vagues.`
-
 const SEO = {
   title: `Résultats Meta Ads immobilier : ${sp(LEADS.affiche)} leads à ${sp(CPL.affiche)}`,
   description: DESC,
-  path: PATH,
   image: OG_IMAGE,
   schema: {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebPage',
-        '@id': `${SITE}${PATH}#page`,
-        url: `${SITE}${PATH}`,
-        name: 'Résultats Meta Ads immobilier',
-        description: DESC,
-        inLanguage: 'fr',
-        primaryImageOfPage: OG_IMAGE,
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${SITE}/` },
-          { '@type': 'ListItem', position: 2, name: 'Résultats immobilier', item: `${SITE}${PATH}` },
-        ],
-      },
-    ],
+    '@type': 'WebPage',
+    name: 'Résultats Meta Ads immobilier',
+    url: `${SITE}${PATH}`,
+    description: DESC,
+    inLanguage: 'fr',
+    primaryImageOfPage: OG_IMAGE,
+    publisher: { '@type': 'Organization', name: 'Supra v3', url: SITE },
   },
 }
 
-const WA_TXT = "Bonjour Supra v3, j'ai vu vos résultats en immobilier et je souhaite parler de mon programme."
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+/* Format attendu par le bandeau vidéo de /votre-projet : l'angle et la durée en pastille sur la carte. */
+const REELS = VIDEOS.map((v) => ({
+  id: v.id,
+  videoSrc: v.src,
+  poster: v.poster,
+  ariaLabel: `Regarder la pub « ${v.titre} » (${v.angle}, ${v.duree} secondes)`,
+  stat: { value: v.angle, label: mmss(v.duree) },
+}))
 
-function SoundOffIc() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16.5 9.5l5 5M21.5 9.5l-5 5" /></svg>
-}
-function PlayIc() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
-}
-function CloseIc() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+/* ---------- compteurs : de 0 au texte exact du fichier de données ---------- */
+const fmt = (c, v) => c.avant + new Intl.NumberFormat('fr-FR', { minimumFractionDigits: c.decimales, maximumFractionDigits: c.decimales }).format(v) + c.apres
+
+function useCounters(play) {
+  const refs = useRef([])
+  const [done, setDone] = useState(!play)
+
+  /* avant l'affichage : on repart de 0 (le HTML pré-rendu porte les valeurs finales) */
+  useLayoutEffect(() => {
+    if (!play) return undefined
+    const paint = (texts) => texts.forEach((t, i) => { if (refs.current[i]) refs.current[i].textContent = t })
+    paint(CHIFFRES.map((c) => fmt(c, 0)))
+    let raf = 0
+    const t0 = performance.now() + 650, dur = 1900, stagger = 140
+    const step = (now) => {
+      const ks = CHIFFRES.map((_, i) => Math.min(1, Math.max(0, (now - t0 - i * stagger) / dur)))
+      paint(CHIFFRES.map((c, i) => (ks[i] === 1 ? c.affiche : fmt(c, c.cible * (1 - 2 ** (-10 * ks[i]))))))
+      if (ks.every((k) => k === 1)) { setDone(true); return }
+      raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => { cancelAnimationFrame(raf); paint(CHIFFRES.map((c) => c.affiche)) }
+  }, [play])
+
+  return { refs, done }
 }
 
-/* ---------- en-tête : titre et 3 chiffres (compteurs) ---------- */
-function Hero() {
+/* ---------- ouverture : titre, accroche, les 3 chiffres ---------- */
+function Ouverture() {
+  const { animate, intro, frozen } = useLandingMotion()
+  const play = animate && intro
+  const { refs, done } = useCounters(animate && !frozen)
+
+  const enter = (delay, y = 16) => ({
+    initial: play ? { opacity: 0, y } : false,
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: DURATION.base, delay, ease: EASE },
+  })
+
   return (
-    <section className="phero dark ri-hero" id="top">
-      <div className="aur" aria-hidden="true">
-        <canvas className="mesh" id="mesh" />
-        <div className="vig" />
-        <div className="grain" />
-      </div>
-      <div className="wrap">
-        <div className="c ri-hin">
-          <nav className="crumbs ia" aria-label="Fil d'Ariane" style={{ '--d': '0ms' }}>
-            <Link to="/">Accueil</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">Résultats immobilier</span>
-          </nav>
-          <h1 className="h1 ri-t">
-            <span className="kick ia" style={{ '--d': '60ms' }}>Meta Ads · Immobilier · {CLIENT}</span>
-            <span className="ia" style={{ '--d': '140ms' }}>Des vidéos qui font venir <Swash>des acheteurs</Swash>.</span>
-          </h1>
+    <section className="lp-open" aria-labelledby="lp-open-title">
+      <div className="lp-open__inner">
+        <motion.p className="lp-eyebrow lp-open__eyebrow" {...enter(0.05, 10)}>{OUVERTURE.eyebrow}</motion.p>
 
-          <ul className="ri-nums" id="ri-nums">
-            {CHIFFRES.map((c, i) => (
-              <li key={c.id} className="ri-n ia" style={{ '--d': `${260 + i * 110}ms` }}>
-                <span className="ri-k">{c.titre}</span>
-                <b className="ri-v">
-                  <span className="ri-sr">{c.affiche}</span>
-                  <span aria-hidden="true" data-cnt={c.id}>{c.affiche}</span>
-                </b>
-                <i className="ri-bar" aria-hidden="true" />
-                <span className="ri-l">{c.legende}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="ri-src ia" style={{ '--d': '620ms' }}>{SOURCE}</p>
-
-          <div className="ph-x ia" style={{ '--d': '700ms' }}>
-            <Btn href="#contact" tone="ac">Parler de mon programme</Btn>
-            <WaBtn text={WA_TXT} />
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------- les vidéos : grille sur ordinateur, carrousel sur mobile ---------- */
-function Rail({ items, label }) {
-  return (
-    <div className="ri-rail">
-      <ul className="ri-vgrid" aria-label={label}>
-        {items.map((v, i) => (
-          <li key={v.id} className="ri-vi" data-r={(i % 4) * 80}>
-            <button type="button" className="ri-vc" data-src={v.src} data-poster={v.poster} data-cap={`${v.angle} · ${v.titre}`}
-              aria-label={`Regarder la vidéo « ${v.titre} » avec le son, ${v.duree} secondes`}>
-              <span className="ri-media">
-                <img src={v.poster} alt="" width="720" height="1280" loading="lazy" decoding="async" />
-                <video muted playsInline loop preload="none" aria-hidden="true" tabIndex={-1} />
+        <MaskLines
+          as="h1"
+          id="lp-open-title"
+          className="lp-open__title"
+          lines={[
+            <span key="first">
+              <span className="lp-open__row lp-open__row--soft">{OUVERTURE.title[0][0]}</span>{' '}
+              <span className="lp-open__row">{OUVERTURE.title[0][1]}</span>
+            </span>,
+            <span key="second">
+              <span className="lp-open__row lp-open__row--soft">{OUVERTURE.title[1][0]}</span>{' '}
+              <span className="lp-open__row">
+                <Scribble delay={1.2}><span className="lp-accent">{OUVERTURE.highlight}</span></Scribble>
               </span>
-              <span className="ri-top">
-                <span className="ri-chip"><em>{String(i + 1).padStart(2, '0')}</em>{v.angle}</span>
-                <span className="ri-mute" aria-hidden="true"><SoundOffIc /></span>
-              </span>
-              <span className="ri-play" aria-hidden="true"><PlayIc /></span>
-              <span className="ri-bot">
-                <b>{v.titre}</b>
-                <span className="ri-dur">{mmss(v.duree)}</span>
-              </span>
-              <i className="ri-prog" aria-hidden="true" />
-            </button>
-          </li>
-        ))}
-      </ul>
-      <div className="ri-dots" aria-hidden="true">
-        {items.map((v) => <i key={v.id} />)}
-      </div>
-    </div>
-  )
-}
+            </span>,
+          ]}
+          delay={0.14}
+          immediate
+          play={intro}
+        />
 
-function Videos() {
-  return (
-    <section className="sec wrap ri-vids" id="videos" aria-labelledby="ri-vid-t">
-      <div className="c">
-        <div className="chead" data-r>
-          <div className="l">
-            <span className="nb"><b>{VIDEOS.length} publicités</b>Emara Estates</span>
-            <h2 className="h2" id="ri-vid-t">Un angle par vidéo, <span className="it">un seul but</span>.</h2>
-          </div>
-          <p className="ri-hint">Touchez ou cliquez une vidéo pour l'écouter avec le son.</p>
-        </div>
-        <Rail items={VIDEOS} label="Publicités Emara Estates" />
-        {AUTRES_VIDEOS.length ? (
-          <div className="ri-more">
-            <div className="ri-more-h" data-r>
-              <h3>Autres films immobiliers</h3>
-              <p>Hors campagne Emara : d'autres clients, sans lien avec les chiffres ci-dessus.</p>
+        <motion.p className="lp-open__lead" {...enter(0.62)}>{OUVERTURE.lead}</motion.p>
+
+        <motion.dl className={`ri-kpis${done ? ' is-done' : ''}`} {...enter(0.5)}>
+          {CHIFFRES.map((c, i) => (
+            <div className="ri-kpi" key={c.id}>
+              <dt>{c.titre}</dt>
+              <dd className="ri-kpi__v">
+                <span className="lp-sr">{c.affiche}</span>
+                <span aria-hidden="true" ref={(el) => { refs.current[i] = el }}>{c.affiche}</span>
+              </dd>
+              <dd className="ri-kpi__l">{c.legende}</dd>
             </div>
-            <Rail items={AUTRES_VIDEOS} label="Autres films immobiliers" />
-          </div>
-        ) : null}
+          ))}
+        </motion.dl>
+        <motion.p className="ri-src" {...enter(0.8)}>{SOURCE}</motion.p>
+
+        <HandNote arrow="down" className="lp-open__note" delay={1.5}>{OUVERTURE.note}</HandNote>
       </div>
-      <dialog className="vdlg ri-dlg" id="ri-dlg" aria-label="Lecture de la vidéo">
-        <video controls playsInline preload="none" />
-        <button type="button" className="x" aria-label="Fermer"><CloseIc /></button>
-        <p className="cap" />
-      </dialog>
     </section>
   )
 }
 
-/* ---------- la méthode : une ligne en 3 vagues qui se dessine au défilement ---------- */
-/* Crêtes à x = 200, 600 et 1000 sur 1200 : centres des 3 colonnes de texte. */
-const WAVE = 'M0 232 C80 232 130 150 200 150 S330 218 400 218 S530 105 600 105 S730 192 800 192 S930 40 1000 40 S1130 120 1200 120'
-const CRESTS = [[200, 150], [600, 105], [1000, 40]]
+/* ---------- la méthode : trois vagues, dans les blocs du « système complet » ---------- */
+/* Petite vague à 3 crêtes ; la crête de la vague en cours est orange. */
+function WaveMark({ active }) {
+  const crests = [[14, 30], [44, 22], [74, 10]]
+  return (
+    <svg className="ri-wave" viewBox="0 0 88 40" aria-hidden="true">
+      <path d="M2 36 C8 36 10 30 14 30 S22 35 29 35 S38 22 44 22 S53 30 59 30 S68 10 74 10 S82 16 86 16" />
+      {crests.map(([x, y], i) => <circle key={x} cx={x} cy={y} r={i === active ? 4.4 : 2.6} className={i === active ? 'on' : undefined} />)}
+    </svg>
+  )
+}
 
 function Methode() {
   return (
-    <section className="sec mist wrap ri-met" id="methode" aria-labelledby="ri-met-t">
-      <div className="c">
-        <div className="shead" data-r>
-          <span className="nb"><b>Méthode</b>Juin → novembre 2026</span>
-          <h2 className="h2" id="ri-met-t">Trois vagues, <SwashR>pas une seule pub</SwashR>.</h2>
+    <section className="lp-sys ri-met" aria-labelledby="ri-met-title">
+      <div className="lp-sys__grid">
+        <div className="lp-sys__copy">
+          <Reveal as="p" className="lp-eyebrow">{METHODE.eyebrow}</Reveal>
+          <MaskLines id="ri-met-title" className="lp-title" lines={METHODE.title} />
+          <Reveal className="lp-sys__text" delay={0.15}><p>{METHODE.text}</p></Reveal>
         </div>
-        <div className="ri-wave" id="ri-wave">
-          <svg viewBox="0 0 1200 260" aria-hidden="true">
-            <defs>
-              <linearGradient id="riWaveG" x1="0" x2="1">
-                <stop offset="0" stopColor="#E8491C" stopOpacity=".35" />
-                <stop offset="1" stopColor="#E8491C" />
-              </linearGradient>
-            </defs>
-            <path className="ri-wbase" d={WAVE} />
-            <path className="ri-wline" d={WAVE} pathLength="1" stroke="url(#riWaveG)" />
-          </svg>
-          {CRESTS.map(([x, y], i) => (
-            <span key={x} className="ri-crest" data-k={i} style={{ left: `${(x / 1200) * 100}%`, top: `${(y / 260) * 100}%` }} aria-hidden="true"><i /></span>
-          ))}
-        </div>
-        <ol className="ri-steps">
+        <ol className="lp-sys__cards ri-met__cards">
           {VAGUES.map((w, i) => (
-            <li key={w.n} className="ri-step" data-k={i} data-r={i * 90}>
-              <span className="ri-wn">{w.n}{w.quand ? <em> · {w.quand}</em> : null}</span>
-              <h3>{w.titre}</h3>
-              <p>{w.texte}</p>
-            </li>
+            <Reveal as="li" key={w.n} className="lp-sys__card ri-met__card" delay={i * 0.09} amount={0.2}>
+              <div className="lp-sys__head">
+                <WaveMark active={i} />
+                <span className="lp-sys__num">{w.n}{w.quand ? ` · ${w.quand}` : ''}</span>
+              </div>
+              <div className="lp-sys__body">
+                <h3 className="lp-sys__label">{w.titre}</h3>
+                <p className="lp-sys__note">{w.texte}</p>
+              </div>
+            </Reveal>
           ))}
         </ol>
       </div>
@@ -207,11 +189,56 @@ function Methode() {
 }
 
 export default function ResultatsImmo() {
+  const environment = useLandingEnvironment(PATH)
+  const reduced = usePrefersReducedMotion()
+  const viewTrackedRef = useRef(false)
+
+  const motionSettings = useMemo(() => ({
+    animate: !reduced && !environment.staticRender,
+    intro: !environment.prerendered,
+    accents: !reduced,
+    frozen: environment.staticRender,
+    lite: environment.lite,
+  }), [reduced, environment])
+
+  useEffect(() => {
+    // Un seul ViewContent par affichage (StrictMode rejoue les effets en développement).
+    if (viewTrackedRef.current) return
+    viewTrackedRef.current = true
+    trackLandingView(PATH)
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    const refresh = () => { if (!cancelled) ScrollTrigger.refresh(true) }
+    document.fonts?.ready.then(refresh)
+    window.addEventListener('load', refresh)
+    const hash = decodeURIComponent(window.location.hash.slice(1))
+    const frame = hash ? window.requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView()) : 0
+    return () => {
+      cancelled = true
+      window.removeEventListener('load', refresh)
+      window.cancelAnimationFrame(frame)
+    }
+  }, [])
+
   return (
-    <PageV3 seo={SEO} init={initResultatsImmo} className="ri">
-      <Hero />
-      <Videos />
-      <Methode />
-    </PageV3>
+    <PageLayout footer={null} topNavbar={false} mobileNav={false}>
+      <LandingMotionContext.Provider value={motionSettings}>
+        <PageSEO {...SEO} path={PATH} />
+        <div className="lp lp--top">
+          <Ouverture />
+        </div>
+        <div className="lp-reels" style={{ '--lp-reels-count': REELS.length }}>
+          <MediaCloudsSection items={REELS} showHeader={false} />
+        </div>
+        <article className="lp" aria-label="Lancer votre programme avec Supra v3">
+          <ImmoFinder anchorId={FORM_ANCHOR} />
+          <Methode />
+          <ImmoFinder anchorId={`${FORM_ANCHOR}-bas`} />
+        </article>
+        <LandingFooter />
+      </LandingMotionContext.Provider>
+    </PageLayout>
   )
 }

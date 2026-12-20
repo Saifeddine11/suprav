@@ -53,7 +53,7 @@ export default function AppRoutes() {
       <Route path="/agence" element={v3(AgenceV3)} />
       <Route path="/rejoindre" element={v3(RejoindreV3)} />
       <Route path="/votre-projet" element={<Suspense fallback={null}><LandingProjetRoute /></Suspense>} />
-      <Route path="/resultats/immobilier" element={v3(ResultatsImmo)} />
+      <Route path="/resultats/immobilier" element={<Suspense fallback={null}><ResultatsImmo /></Suspense>} />
       <Route path="/blog" element={v3(BlogV3)} />
       <Route path="/blog/:slug" element={v3(BlogArticleV3)} />
       <Route path="/mentions-legales" element={v3(MentionsLegalesV3)} />

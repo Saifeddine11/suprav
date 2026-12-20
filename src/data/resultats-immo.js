@@ -95,3 +95,61 @@ export const VAGUES = [
     texte: "Un message d'urgence qui pousse les hésitants à demander leur sélection.",
   },
 ]
+
+/* ── Textes de la landing (même structure que /votre-projet) ─────────────── */
+
+export const PATH = '/resultats/immobilier'
+
+export const OUVERTURE = {
+  eyebrow: 'Meta Ads • Immobilier • Emara Estates',
+  /* Deux lignes ; chaque ligne en deux rangées (empilées sur mobile), la première rangée en retrait. */
+  title: [['Des vidéos', 'qui font'], ['venir des']],
+  highlight: 'acheteurs.',
+  lead: 'Campagne Meta Ads pour Emara Estates, à Marrakech. Les vrais chiffres, les vraies pubs.',
+  note: 'les pubs de la campagne',
+}
+
+export const APPEL = {
+  title: ['Et si on lançait', 'votre programme ?'],
+  text: 'Dites-nous qui vous êtes et quand vous voulez commencer. On vous rappelle pour parler de votre programme.',
+  small: '20 minutes. Aucun engagement.',
+}
+
+/* Formulaire court : deux questions, puis nom et téléphone. `label` sert au récapitulatif et à l'email interne. */
+export const FORMULAIRE = {
+  name: 'parcours_immobilier',
+  title: 'On commence par votre projet.',
+  microcopy: 'Deux questions, puis vos coordonnées.',
+  submit: 'Être rappelé',
+  steps: [
+    {
+      id: 'profil',
+      label: 'Profil',
+      question: 'Vous êtes…',
+      options: [
+        { id: 'promoteur', label: 'Promoteur immobilier' },
+        { id: 'agence', label: 'Agence immobilière' },
+        { id: 'investisseur', label: 'Propriétaire ou investisseur' },
+        { id: 'autre', label: 'Autre' },
+      ],
+    },
+    {
+      id: 'lancement',
+      label: 'Lancement',
+      question: 'Quand voulez-vous lancer vos pubs ?',
+      options: [
+        { id: 'immediat', label: 'Immédiatement' },
+        { id: '30-jours', label: 'Dans les 30 jours' },
+        { id: '3-mois', label: 'Dans les 3 mois' },
+        { id: 'renseignement', label: 'Simple renseignement' },
+      ],
+    },
+    { id: 'contact', label: 'Contact', question: 'Où vous rappeler ?' },
+  ],
+}
+
+export const METHODE = {
+  eyebrow: 'La méthode',
+  title: ['Trois vagues,', 'pas une seule pub.'],
+  text: 'Du 1er juin au 27 novembre 2026, la campagne a avancé par vagues.',
+}
