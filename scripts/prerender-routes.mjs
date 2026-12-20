@@ -23,6 +23,7 @@ export const PRERENDER_ROUTES = [
   '/contact',
   '/rejoindre',
   '/votre-projet',
+  '/resultats/immobilier',
   '/blog',
   ...BLOG_SLUGS.map((slug) => `/blog/${slug}`),
   '/mentions-legales',
