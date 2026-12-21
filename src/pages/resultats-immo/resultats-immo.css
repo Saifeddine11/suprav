@@ -42,15 +42,48 @@
   margin: 0;
 }
 
+/* chiffres en dégradé orange, avec un reflet qui passe une fois le comptage fini */
 .lp .ri-kpi__v {
   font-family: var(--font-display);
-  font-size: clamp(23px, 6.4vw, 76px);
+  font-size: clamp(23px, 6.4vw, 68px);
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.04;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: var(--lp-ink);
+  color: var(--color-accent);
+  background: linear-gradient(100deg, #ff7a3d 0%, #e8491c 34%, #ffb08a 48%, #e8491c 62%, #a92c0b 100%) 100% 0 / 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.lp .ri-kpis.is-done .ri-kpi__v {
+  animation: ri-sheen 1.5s var(--lp-ease) both;
+}
+
+.lp .ri-kpi:nth-child(2) .ri-kpi__v {
+  animation-delay: 0.12s;
+}
+
+.lp .ri-kpi:nth-child(3) .ri-kpi__v {
+  animation-delay: 0.24s;
+}
+
+@keyframes ri-sheen {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0% 0;
+  }
+}
+
+/* icône 3D au-dessus de chaque chiffre */
+.lp .ri-kpi .i3 {
+  font-size: clamp(40px, 6.4vw, 74px);
+  margin-bottom: clamp(2px, 0.6vw, 8px);
 }
 
 /* trait orange qui se remplit sous chaque chiffre à la fin du comptage */
@@ -122,23 +155,233 @@
   font-size: clamp(22px, 2.3vw, 30px);
 }
 
-.lp .ri-wave {
-  width: clamp(72px, 7vw, 92px);
-  height: auto;
-  overflow: visible;
+.lp .ri-met .i3 {
+  font-size: clamp(62px, 15cqw, 92px);
 }
 
-.lp .ri-wave path {
-  fill: none;
-  stroke: rgba(14, 14, 14, 0.22);
-  stroke-width: 2;
-  stroke-linecap: round;
+/* ---------- icônes 3D propres à la page (ImmoIcons.jsx) ---------- */
+.lp .ri-live[data-live] .i3 :is(.i3__ground, .i3__scene, .i3__rig, .i3-float, .i3-ping, .i3-bar, .ri-hand--m) {
+  animation-play-state: running;
 }
 
-.lp .ri-wave circle {
-  fill: rgba(14, 14, 14, 0.28);
+.ri-rig--coin {
+  transform: rotateX(-8deg) rotateY(-30deg);
+  animation-name: ri-turn-coin;
+  animation-duration: 4.8s;
 }
 
-.lp .ri-wave circle.on {
-  fill: var(--color-accent);
+.ri-rig--house {
+  transform: rotateX(-10deg) rotateY(-28deg);
+  animation-name: ri-turn-house;
+  animation-duration: 6s;
+}
+
+.ri-rig--clock {
+  transform: rotateX(-8deg) rotateY(-24deg);
+  animation-name: ri-turn-clock;
+  animation-duration: 5.5s;
+}
+
+/* pièce */
+.ri-coin {
+  --face: var(--i3-o);
+  --side: var(--i3-o-side);
+  --r: 50%;
+  left: 0.14em;
+  top: 0.14em;
+  width: 0.72em;
+  height: 0.72em;
+}
+
+.ri-coin--back {
+  --face: var(--i3-k);
+  --side: var(--i3-k-side);
+  left: 0.56em;
+  top: 0.02em;
+  width: 0.36em;
+  height: 0.36em;
+}
+
+.ri-coin__in {
+  --face: var(--i3-o-top);
+  --side: var(--i3-o);
+  --r: 50%;
+  left: 0.23em;
+  top: 0.23em;
+  width: 0.54em;
+  height: 0.54em;
+}
+
+.i3 .ri-coin__sym {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.36em;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0.04em 0 var(--i3-o-side);
+}
+
+/* maison */
+.ri-house {
+  --face: var(--i3-o);
+  --side: var(--i3-o-side);
+  --clip: polygon(50% 0%, 100% 44%, 100% 100%, 0% 100%, 0% 44%);
+  left: 0.14em;
+  top: 0.16em;
+  width: 0.72em;
+  height: 0.72em;
+}
+
+.ri-house__door {
+  --face: var(--i3-k);
+  --side: var(--i3-k-side);
+  --r: 0.08em 0.08em 0 0;
+  left: 0.27em;
+  top: 0.6em;
+  width: 0.17em;
+  height: 0.28em;
+}
+
+.ri-house__win {
+  --face: var(--i3-w);
+  --side: var(--i3-w-side);
+  --r: 0.025em;
+  left: 0.53em;
+  top: 0.56em;
+  width: 0.17em;
+  height: 0.15em;
+}
+
+.ri-pin {
+  --face: var(--i3-k);
+  --side: var(--i3-k-side);
+  --r: 50% 50% 50% 0;
+  left: 0.7em;
+  top: 0.02em;
+  width: 0.24em;
+  height: 0.24em;
+}
+
+.ri-pin__dot {
+  --face: var(--i3-w);
+  --side: var(--i3-w-side);
+  --r: 50%;
+  left: 0.78em;
+  top: 0.1em;
+  width: 0.08em;
+  height: 0.08em;
+}
+
+/* horloge */
+.ri-clock {
+  --face: var(--i3-k);
+  --side: var(--i3-k-side);
+  --r: 50%;
+  left: 0.12em;
+  top: 0.14em;
+  width: 0.76em;
+  height: 0.76em;
+}
+
+.ri-clock__face {
+  --face: var(--i3-w);
+  --side: var(--i3-w-side);
+  --r: 50%;
+  left: 0.2em;
+  top: 0.22em;
+  width: 0.6em;
+  height: 0.6em;
+}
+
+.i3 .ri-clock__hands {
+  inset: 0;
+  transform: translateZ(0.25em);
+}
+
+.i3 .ri-hand {
+  left: 0.48em;
+  width: 0.04em;
+  border-radius: 0.02em;
+  transform-origin: 50% 100%;
+  transform-style: flat;
+}
+
+.i3 .ri-hand--h {
+  top: 0.38em;
+  height: 0.14em;
+  background: var(--i3-k);
+  transform: rotate(-60deg);
+}
+
+.i3 .ri-hand--m {
+  top: 0.3em;
+  height: 0.22em;
+  background: var(--i3-o);
+  animation: ri-tick 4s linear infinite;
+  animation-play-state: paused;
+}
+
+.i3 .ri-hand__pin {
+  left: 0.47em;
+  top: 0.49em;
+  width: 0.06em;
+  height: 0.06em;
+  border-radius: 50%;
+  background: var(--i3-o);
+}
+
+.ri-alert {
+  --face: var(--i3-o);
+  --side: var(--i3-o-side);
+  --r: 50%;
+  left: 0.7em;
+  top: 0.04em;
+  width: 0.2em;
+  height: 0.2em;
+}
+
+@keyframes ri-turn-coin {
+  from {
+    transform: rotateX(-8deg) rotateY(-30deg);
+  }
+
+  to {
+    transform: rotateX(-4deg) rotateY(30deg);
+  }
+}
+
+@keyframes ri-turn-house {
+  from {
+    transform: rotateX(-10deg) rotateY(-28deg);
+  }
+
+  to {
+    transform: rotateX(-5deg) rotateY(18deg);
+  }
+}
+
+@keyframes ri-turn-clock {
+  from {
+    transform: rotateX(-8deg) rotateY(-24deg);
+  }
+
+  to {
+    transform: rotateX(-4deg) rotateY(20deg);
+  }
+}
+
+@keyframes ri-tick {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp .ri-kpis.is-done .ri-kpi__v {
+    animation: none;
+  }
 }

@@ -14,6 +14,7 @@ import {
   trackLandingView,
   useLandingEnvironment,
   useLandingMotion,
+  useScrollScene,
 } from '../../components/landing/landingMotion.js'
 import { FORM_ANCHOR } from '../../data/landingContent.js'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js'
@@ -21,6 +22,8 @@ import {
   CHIFFRES, CLIENT, METHODE, OG_IMAGE, OUVERTURE, PATH, SOURCE, VAGUES, VIDEOS,
 } from '../../data/resultats-immo.js'
 import ImmoFinder from './ImmoFinder.jsx'
+import ImmoIcon from './ImmoIcons.jsx'
+import { liveScene } from './liveScene.js'
 import '../../styles/landing.css'
 import './resultats-immo.css'
 
@@ -62,6 +65,9 @@ const REELS = VIDEOS.map((v) => ({
 }))
 
 /* ---------- compteurs : de 0 au texte exact du fichier de données ---------- */
+const KPI_ICONS = { cpl: 'coin', leads: 'leads', roi: 'roi' }
+const WAVE_ICONS = ['house', 'relance', 'clock']
+
 const fmt = (c, v) => c.avant + new Intl.NumberFormat('fr-FR', { minimumFractionDigits: c.decimales, maximumFractionDigits: c.decimales }).format(v) + c.apres
 
 function useCounters(play) {
@@ -93,6 +99,8 @@ function Ouverture() {
   const { animate, intro, frozen } = useLandingMotion()
   const play = animate && intro
   const { refs, done } = useCounters(animate && !frozen)
+  const kpisRef = useRef(null)
+  useScrollScene(kpisRef, liveScene)
 
   const enter = (delay, y = 16) => ({
     initial: play ? { opacity: 0, y } : false,
@@ -128,9 +136,10 @@ function Ouverture() {
 
         <motion.p className="lp-open__lead" {...enter(0.62)}>{OUVERTURE.lead}</motion.p>
 
-        <motion.dl className={`ri-kpis${done ? ' is-done' : ''}`} {...enter(0.5)}>
+        <motion.dl ref={kpisRef} className={`ri-kpis ri-live${done ? ' is-done' : ''}`} {...enter(0.5)}>
           {CHIFFRES.map((c, i) => (
             <div className="ri-kpi" key={c.id}>
+              <ImmoIcon name={KPI_ICONS[c.id]} />
               <dt>{c.titre}</dt>
               <dd className="ri-kpi__v">
                 <span className="lp-sr">{c.affiche}</span>
@@ -149,20 +158,11 @@ function Ouverture() {
 }
 
 /* ---------- la méthode : trois vagues, dans les blocs du « système complet » ---------- */
-/* Petite vague à 3 crêtes ; la crête de la vague en cours est orange. */
-function WaveMark({ active }) {
-  const crests = [[14, 30], [44, 22], [74, 10]]
-  return (
-    <svg className="ri-wave" viewBox="0 0 88 40" aria-hidden="true">
-      <path d="M2 36 C8 36 10 30 14 30 S22 35 29 35 S38 22 44 22 S53 30 59 30 S68 10 74 10 S82 16 86 16" />
-      {crests.map(([x, y], i) => <circle key={x} cx={x} cy={y} r={i === active ? 4.4 : 2.6} className={i === active ? 'on' : undefined} />)}
-    </svg>
-  )
-}
-
 function Methode() {
+  const rootRef = useRef(null)
+  useScrollScene(rootRef, liveScene)
   return (
-    <section className="lp-sys ri-met" aria-labelledby="ri-met-title">
+    <section className="lp-sys ri-met ri-live" ref={rootRef} aria-labelledby="ri-met-title">
       <div className="lp-sys__grid">
         <div className="lp-sys__copy">
           <Reveal as="p" className="lp-eyebrow">{METHODE.eyebrow}</Reveal>
@@ -173,7 +173,7 @@ function Methode() {
           {VAGUES.map((w, i) => (
             <Reveal as="li" key={w.n} className="lp-sys__card ri-met__card" delay={i * 0.09} amount={0.2}>
               <div className="lp-sys__head">
-                <WaveMark active={i} />
+                <ImmoIcon name={WAVE_ICONS[i]} />
                 <span className="lp-sys__num">{w.n}{w.quand ? ` · ${w.quand}` : ''}</span>
               </div>
               <div className="lp-sys__body">
