@@ -12,7 +12,9 @@ import {
 import LandingFinderAmbient from '../../components/landing/LandingFinderAmbient.jsx'
 import { ArrowIcon, Reveal } from '../../components/landing/LandingPrimitives.jsx'
 import { finderScene } from '../../components/landing/landingFinderScene.js'
-import { DURATION, EASE, trackLandingEvent, useLandingMotion, useScrollScene } from '../../components/landing/landingMotion.js'
+import {
+  DURATION, EASE, trackContactIntent, trackLandingEvent, useLandingMotion, useScrollScene,
+} from '../../components/landing/landingMotion.js'
 
 /*
  * Formulaire court de /resultats/immobilier : mêmes classes, mêmes règles et mêmes événements que le
@@ -246,7 +248,13 @@ export default function ImmoFinder({ anchorId }) {
                 {firstName ? `Merci ${firstName}, c’est bien reçu.` : 'Merci, c’est bien reçu.'}
               </h3>
               <p>Votre demande nous est parvenue. Nous revenons vers vous rapidement.</p>
-              <a className="lp-link lp-link--on-dark" href={whatsappHref} target="_blank" rel="noreferrer noopener">
+              <a
+                className="lp-link lp-link--on-dark"
+                href={whatsappHref}
+                target="_blank"
+                rel="noreferrer noopener"
+                onClick={() => trackContactIntent('whatsapp', 'form_done')}
+              >
                 Poursuivre sur WhatsApp
                 <span aria-hidden="true"> ↗</span>
               </a>
