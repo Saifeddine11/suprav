@@ -179,7 +179,7 @@
 /* note de source : une vague passe sur les mots, de gauche à droite, pour inviter à la lire */
 .lp .ri-src .ri-wave {
   display: inline-block;
-  opacity: 0.62;
+  opacity: 0.72;
 }
 
 .lp .ri-src[data-live] .ri-wave {
@@ -191,7 +191,7 @@
   0%,
   13%,
   100% {
-    opacity: 0.62;
+    opacity: 0.72;
     transform: translateY(0);
   }
   5% {
@@ -716,9 +716,9 @@ body.video-reel-modal-open .lp .ri-sticky {
 }
 
 .lp.ri-top .ri-src {
-  margin-top: 8px;
-  font-size: 10px;
-  line-height: 1.4;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 @media (min-width: 900px) {
@@ -774,8 +774,9 @@ body.video-reel-modal-open .lp .ri-sticky {
   }
 
   .lp.ri-top .ri-src {
-    margin-top: 10px;
-    font-size: 11px;
+    max-width: 92ch;
+    margin-top: 12px;
+    font-size: 15px;
   }
 }
 
