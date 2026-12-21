@@ -187,6 +187,31 @@
   animation-delay: calc(1.2s + var(--i) * 0.085s);
 }
 
+/* mots clés : gras, vert foncé, toujours nets ; la vague les soulève plus haut */
+.lp .ri-src .ri-cle {
+  font-weight: 700;
+  color: #087a48;
+}
+
+.lp .ri-src .ri-wave--cle {
+  opacity: 1;
+}
+
+.lp .ri-src[data-live] .ri-wave--cle {
+  animation-name: ri-wave-cle;
+}
+
+@keyframes ri-wave-cle {
+  0%,
+  13%,
+  100% {
+    transform: translateY(0);
+  }
+  5% {
+    transform: translateY(-5px);
+  }
+}
+
 @keyframes ri-wave {
   0%,
   13%,
@@ -680,6 +705,71 @@ body.video-reel-modal-open .lp .ri-sticky {
 }
 
 
+/* ---------- « vos ventes. » : courbe de croissance et lettres en escalier ---------- */
+.lp .ri-grow {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.lp .ri-grow__l {
+  display: inline-block;
+}
+
+.lp .ri-grow.is-on .ri-grow__l {
+  animation: ri-climb 2.8s ease-in-out var(--ri-grow-delay, 2s) infinite;
+}
+
+@keyframes ri-climb {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45%,
+  70% {
+    transform: translateY(calc(var(--k) * -0.03em));
+  }
+}
+
+/* la dernière ligne du titre est masquée pendant l'entrée : marge pour que la courbe ne soit pas coupée */
+.lp .lp-open__title .lp-mask:last-child {
+  padding: 0 1.1em 0.38em;
+  margin: 0 -1.1em -0.38em;
+}
+
+.lp .ri-grow__curve {
+  position: absolute;
+  left: -2%;
+  bottom: -0.24em;
+  width: 118%;
+  max-width: none;
+  height: 0.8em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lp .ri-grow__curve path {
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lp .ri-grow__dot {
+  fill: #fff;
+  stroke: #2563eb;
+  stroke-width: 2.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp .ri-grow.is-on .ri-grow__l {
+    animation: none;
+  }
+
+  .lp .ri-grow__dot {
+    display: none;
+  }
+}
+
 /* ---------- premier écran : la moitié de la bande vidéo doit déjà se voir ---------- */
 .lp.ri-top .lp-open {
   padding-top: 14px;
@@ -774,7 +864,7 @@ body.video-reel-modal-open .lp .ri-sticky {
   }
 
   .lp.ri-top .ri-src {
-    max-width: 92ch;
+    max-width: 120ch;
     margin-top: 12px;
     font-size: 15px;
   }

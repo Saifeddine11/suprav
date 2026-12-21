@@ -25,8 +25,8 @@ export const CHIFFRES = [
   {
     id: 'leads',
     titre: 'Leads',
-    affiche: '2\u202f903',
-    cible: 2903,
+    affiche: '3\u202f257',
+    cible: 3257,
     decimales: 0,
     avant: '',
     apres: '',
@@ -44,8 +44,23 @@ export const CHIFFRES = [
   },
 ]
 
-export const SOURCE =
-  "Meta Ads, compte publicitaire d'un de nos clients, du 1er juin au 27 novembre 2026. ROI\u00a0: chiffre d'affaires des ventes (90 appartements, prix moyen 160\u202f000\u00a0€, chiffres du client) divisé par le budget publicitaire."
+/* Note de source sous les chiffres, en morceaux : les mots clés (true) sont en gras et animés. */
+export const SOURCE_PARTS = [
+  ['Meta Ads', true],
+  [", compte publicitaire d'un de nos clients, du ", false],
+  ['1er juin au 20 décembre 2026 (6\u00a0mois)', true],
+  ['. ROI\u00a0: ', false],
+  ["chiffre d'affaires des ventes", true],
+  [' (', false],
+  ['90 appartements', true],
+  [', prix moyen ', false],
+  ['160\u202f000\u00a0€', true],
+  [', chiffres du client) divisé par le ', false],
+  ['budget publicitaire', true],
+  ['.', false],
+]
+
+export const SOURCE = SOURCE_PARTS.map(([texte]) => texte).join('')
 
 /*
  * Vidéos (verticales, 720×1280, compressées). Pour en ajouter une : déposer le .mp4 et son affiche .jpg
@@ -142,9 +157,10 @@ export const PATH = '/resultats/immobilier'
 export const OUVERTURE = {
   eyebrow: 'Meta Ads • Immobilier • Marrakech',
   /* Deux lignes ; chaque ligne en deux rangées (empilées sur mobile), la première rangée en retrait. */
-  title: [['Des vidéos', 'qui font'], ['venir des']],
-  highlight: 'acheteurs.',
-  lead: 'Campagne Meta Ads pour un de nos clients, à Marrakech. Tournage, montage, publicités : on fait tout.',
+  title: [['Stratégie et', 'vidéos qui'], ['propulsent']],
+  /* « vos » + « ventes. » : le second mot monte en escalier au-dessus d'une courbe de croissance */
+  highlight: ['vos', 'ventes.'],
+  lead: 'Campagne Meta Ads pour un de nos clients, à Marrakech. Tournage, montage, publicités\u00a0: on fait tout.',
 }
 
 export const APPEL = {
@@ -189,7 +205,7 @@ export const FORMULAIRE = {
 export const METHODE = {
   eyebrow: 'La méthode',
   title: ['Trois vagues,', 'pas une seule pub.'],
-  text: 'Du 1er juin au 27 novembre 2026, la campagne a avancé par vagues.',
+  text: 'Du 1er juin au 20 décembre 2026, la campagne a avancé par vagues.',
 }
 
 /* Barre d'action collée en bas de l'écran (StickyCta.jsx). */

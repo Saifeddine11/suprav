@@ -1,11 +1,11 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 // eslint-disable-next-line no-unused-vars
-import { motion } from 'motion/react'
+import { motion, useInView } from 'motion/react'
 import PageSEO from '../../components/PageSEO.jsx'
 import PageLayout from '../../layouts/PageLayout.jsx'
 import MediaCloudsSection from '../../components/landing/MediaCloudsSection.jsx'
 import LandingFooter from '../../components/landing/LandingFooter.jsx'
-import { MaskLines, Reveal, Scribble } from '../../components/landing/LandingPrimitives.jsx'
+import { MaskLines, Reveal } from '../../components/landing/LandingPrimitives.jsx'
 import {
   DURATION,
   EASE,
@@ -19,7 +19,7 @@ import {
 import { FORM_ANCHOR } from '../../data/landingContent.js'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js'
 import {
-  AUTRES_VIDEOS, BANDE, CHIFFRES, CLIENT, METHODE, OFF_MARKET_VIDEOS, OG_IMAGE, OUVERTURE, PATH, SOURCE, VAGUES,
+  AUTRES_VIDEOS, BANDE, CHIFFRES, CLIENT, METHODE, OFF_MARKET_VIDEOS, OG_IMAGE, OUVERTURE, PATH, SOURCE, SOURCE_PARTS, VAGUES,
   VIDEOS, YOUSSRA_VIDEO,
 } from '../../data/resultats-immo.js'
 import ImmoFinder from './ImmoFinder.jsx'
@@ -98,6 +98,56 @@ function useCounters(play) {
   return { refs, done }
 }
 
+/* Mots de la note de source ; un mot peut mêler mot clé et ponctuation (« Ads, »). */
+const SOURCE_WORDS = (() => {
+  const words = [[]]
+  for (const [texte, cle] of SOURCE_PARTS) {
+    texte.split(' ').forEach((piece, j) => {
+      if (j > 0) words.push([])
+      if (piece) words[words.length - 1].push({ piece, cle })
+    })
+  }
+  return words.filter((w) => w.length)
+})()
+
+/* Courbe de croissance tracée sous « vos ventes. », puis un point la parcourt en boucle ;
+   les lettres de « ventes. » montent en escalier au même rythme. */
+const CURVE = 'M4 38 L36 34 L58 36 L94 30 L116 32 L156 27 L180 30 L214 26 L240 28 L262 18 L290 5'
+function Croissance({ words, delay = 0 }) {
+  const { accents, frozen } = useLandingMotion()
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true, amount: 0.8 })
+  const start = accents && !frozen && inView
+  const draw = (d) => ({
+    initial: accents ? { pathLength: 0, opacity: 0 } : false,
+    animate: start ? { pathLength: 1, opacity: 1 } : undefined,
+    transition: { pathLength: { duration: 0.9, ease: 'easeInOut', delay: d }, opacity: { duration: 0.01, delay: d } },
+  })
+  return (
+    <span className={`ri-grow${start ? ' is-on' : ''}`} ref={ref} style={{ '--ri-grow-delay': `${delay + 1.1}s` }}>
+      {words[0]}{' '}
+      <span className="ri-grow__w">
+        {[...words[1]].map((l, k) => <span key={k} className="ri-grow__l" style={{ '--k': k }}>{l}</span>)}
+      </span>
+      <svg className="ri-grow__curve" viewBox="0 0 300 40" fill="none" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="ri-grow-paint" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor="#22c77e" />
+            <stop offset="1" stopColor="#2563eb" />
+          </linearGradient>
+        </defs>
+        <motion.path d={CURVE} stroke="url(#ri-grow-paint)" {...draw(delay)} />
+        <motion.path d="M278 6 L291 4 L290 16" stroke="#2563eb" {...draw(delay + 0.85)} />
+        {start ? (
+          <circle className="ri-grow__dot" r="4">
+            <animateMotion dur="2.8s" repeatCount="indefinite" begin={`${delay + 1.1}s`} path={CURVE} />
+          </circle>
+        ) : null}
+      </svg>
+    </span>
+  )
+}
+
 /* ---------- ouverture : titre, accroche, les 3 chiffres ---------- */
 function Ouverture() {
   const { animate, intro, frozen } = useLandingMotion()
@@ -131,7 +181,7 @@ function Ouverture() {
             <span key="second">
               <span className="lp-open__row lp-open__row--soft">{OUVERTURE.title[1][0]}</span>{' '}
               <span className="lp-open__row">
-                <Scribble delay={1.2}><span className="lp-accent">{OUVERTURE.highlight}</span></Scribble>
+                <span className="lp-accent"><Croissance words={OUVERTURE.highlight} delay={1.2} /></span>
               </span>
             </span>,
           ]}
@@ -162,9 +212,11 @@ function Ouverture() {
         <motion.p ref={srcRef} className="ri-src" {...enter(0.8)}>
           <span className="lp-sr">{SOURCE}</span>
           <span aria-hidden="true">
-            {SOURCE.split(' ').map((w, i, all) => (
+            {SOURCE_WORDS.map((w, i, all) => (
               <Fragment key={i}>
-                <span className="ri-wave" style={{ '--i': i }}>{w}</span>
+                <span className={`ri-wave${w.some((s) => s.cle) ? ' ri-wave--cle' : ''}`} style={{ '--i': i }}>
+                  {w.map((s, k) => (s.cle ? <b key={k} className="ri-cle">{s.piece}</b> : s.piece))}
+                </span>
                 {i < all.length - 1 ? ' ' : null}
               </Fragment>
             ))}
