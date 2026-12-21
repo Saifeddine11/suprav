@@ -74,11 +74,38 @@ export const OFF_MARKET_VIDEOS = [
   { ...v('offmarket-sport', OFF_MARKET, "Ce que le sport et l'immobilier ont en commun", 40), client: OFF_MARKET },
 ]
 
-/* Autres films immobiliers de Supra v3, hors campagne Emara (affichés à part, sans lien avec les chiffres). */
+/* Autres films immobiliers de Supra v3, hors campagne Emara (dans la bande, sans lien avec les chiffres). */
 export const AUTRES_VIDEOS = [
   v('villa-mysk', 'Home tour', 'La villa Mysk, pièce par pièce', 41),
   v('villa-amelkis', 'Home tour', 'Une villa à Amelkis, de la piscine au salon', 32),
   v('villas-pub-nl', 'Publicité', 'Un programme de villas, en néerlandais', 33),
+]
+
+/* Pub de Youssra, conseillère immobilière (client non nommé dans la vidéo) : la pastille porte son prénom. */
+export const YOUSSRA_VIDEO = {
+  ...v('youssra-cle-en-main', 'Youssra', 'Investir ou se loger à Marrakech : un accompagnement clé en main', 26),
+  client: 'Youssra, conseillère immobilière',
+}
+
+/*
+ * Ordre de la bande vidéo : les pubs Emara (présentées par Ehab) sont intercalées avec les autres,
+ * jamais plus de deux d'affilée (la bande tourne en boucle : la dernière touche la première).
+ */
+export const BANDE = [
+  'emara-art-de-vivre',
+  'youssra-cle-en-main',
+  'emara-visite',
+  'offmarket-faissal',
+  'emara-se-projeter',
+  'villa-mysk',
+  'emara-urgence',
+  'emara-localisation',
+  'villas-pub-nl',
+  'emara-residence-boutique',
+  'offmarket-sport',
+  'emara-investir',
+  'villa-amelkis',
+  'emara-journal',
 ]
 
 /* Image de partage (réseaux sociaux) : l'affiche de la visite, recadrée en 1200×630. */

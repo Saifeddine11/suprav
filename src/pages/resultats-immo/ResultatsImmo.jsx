@@ -19,7 +19,8 @@ import {
 import { FORM_ANCHOR } from '../../data/landingContent.js'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js'
 import {
-  CHIFFRES, CLIENT, METHODE, OFF_MARKET_VIDEOS, OG_IMAGE, OUVERTURE, PATH, SOURCE, VAGUES, VIDEOS,
+  AUTRES_VIDEOS, BANDE, CHIFFRES, CLIENT, METHODE, OFF_MARKET_VIDEOS, OG_IMAGE, OUVERTURE, PATH, SOURCE, VAGUES,
+  VIDEOS, YOUSSRA_VIDEO,
 } from '../../data/resultats-immo.js'
 import ImmoFinder from './ImmoFinder.jsx'
 import ImmoIcon from './ImmoIcons.jsx'
@@ -56,11 +57,14 @@ const SEO = {
 
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 /* Format attendu par le bandeau vidéo de /votre-projet : l'angle et la durée en pastille sur la carte. */
-const REELS = [...VIDEOS, ...OFF_MARKET_VIDEOS].map((v) => ({
+const EMARA = new Set(VIDEOS.map((v) => v.id))
+const ALL_VIDEOS = new Map([...VIDEOS, ...OFF_MARKET_VIDEOS, YOUSSRA_VIDEO, ...AUTRES_VIDEOS].map((v) => [v.id, v]))
+const who = (v) => [v.client || (EMARA.has(v.id) ? CLIENT : ''), v.client ? '' : v.angle].filter(Boolean).join(', ')
+const REELS = BANDE.map((id) => ALL_VIDEOS.get(id)).map((v) => ({
   id: v.id,
   videoSrc: v.src,
   poster: v.poster,
-  ariaLabel: `Regarder la pub « ${v.titre} » (${v.client || `${CLIENT}, ${v.angle}`}, ${v.duree} secondes)`,
+  ariaLabel: `Regarder la pub « ${v.titre} » (${who(v)}, ${v.duree} secondes)`,
   stat: { value: v.angle, label: mmss(v.duree) },
 }))
 
