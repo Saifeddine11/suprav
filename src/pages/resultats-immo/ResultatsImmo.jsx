@@ -65,7 +65,7 @@ const REELS = VIDEOS.map((v) => ({
 }))
 
 /* ---------- compteurs : de 0 au texte exact du fichier de données ---------- */
-const KPI_ICONS = { cpl: 'coin', leads: 'leads', roi: 'roi' }
+const KPI_ICONS = { cpl: 'coin', leads: 'meta', roi: 'roi' }
 const WAVE_ICONS = ['house', 'relance', 'clock']
 
 const fmt = (c, v) => c.avant + new Intl.NumberFormat('fr-FR', { minimumFractionDigits: c.decimales, maximumFractionDigits: c.decimales }).format(v) + c.apres

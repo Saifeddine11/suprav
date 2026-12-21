@@ -42,7 +42,29 @@
   margin: 0;
 }
 
-/* chiffres en dégradé orange, avec un reflet qui passe une fois le comptage fini */
+/* couleurs des chiffres : vert (coût par lead), bleu (leads), vert vers bleu (ROI) */
+.lp .ri-kpi {
+  --k-solid: #0e9f5f;
+  --k-paint: linear-gradient(100deg, #22c77e 0%, #0e9f5f 55%, #087a48 100%);
+  --k-light: #3fd893;
+  --k-dark: #087a48;
+}
+
+.lp .ri-kpi:nth-child(2) {
+  --k-solid: #2563eb;
+  --k-paint: linear-gradient(100deg, #4f8bff 0%, #2563eb 55%, #1a46b8 100%);
+  --k-light: #6b9dff;
+  --k-dark: #1a46b8;
+}
+
+.lp .ri-kpi:nth-child(3) {
+  --k-solid: #1683a6;
+  --k-paint: linear-gradient(100deg, #12b76a 0%, #0f9e9a 45%, #2563eb 100%);
+  --k-light: #3fd893;
+  --k-dark: #1a46b8;
+}
+
+/* chiffre peint dans sa couleur, avec un reflet blanc qui passe une fois le comptage fini */
 .lp .ri-kpi__v {
   font-family: var(--font-display);
   font-size: clamp(23px, 6.4vw, 68px);
@@ -51,8 +73,10 @@
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: var(--color-accent);
-  background: linear-gradient(100deg, #ff7a3d 0%, #e8491c 34%, #ffb08a 48%, #e8491c 62%, #a92c0b 100%) 100% 0 / 260% 100%;
+  color: var(--k-solid);
+  background:
+    linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, 0.6) 50%, transparent 60%) 160% 0 / 250% 100% no-repeat,
+    var(--k-paint);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -72,12 +96,19 @@
 
 @keyframes ri-sheen {
   from {
-    background-position: 100% 0;
+    background-position: 160% 0, 0 0;
   }
 
   to {
-    background-position: 0% 0;
+    background-position: -60% 0, 0 0;
   }
+}
+
+/* l'icône prend la couleur de son chiffre */
+.lp .ri-kpi .i3 {
+  --i3-o: var(--k-solid);
+  --i3-o-side: var(--k-dark);
+  --i3-o-top: var(--k-light);
 }
 
 /* icône 3D au-dessus de chaque chiffre */
@@ -94,7 +125,7 @@
   right: 18%;
   bottom: -1px;
   height: 2px;
-  background: var(--color-accent);
+  background: var(--k-paint);
   transform: scaleX(0);
   transform-origin: 0 50%;
   transition: transform 1.4s var(--lp-ease);
@@ -225,6 +256,37 @@
   text-shadow: 0 0.04em 0 var(--i3-o-side);
 }
 
+.ri-rig--meta {
+  transform: rotateX(-10deg) rotateY(-26deg);
+  animation-name: ri-turn-meta;
+  animation-duration: 5s;
+}
+
+/* logo Meta : chaque couche est découpée par le tracé du logo */
+.ri-meta {
+  --face: linear-gradient(90deg, #0064e0 0%, #0082fb 100%);
+  --side: #0047a8;
+  left: 0.06em;
+  top: 0.08em;
+  width: 0.88em;
+  height: 0.88em;
+}
+
+.ri-meta > span {
+  -webkit-mask: url("/media/resultats-immo/meta-mask.svg") center / contain no-repeat;
+  mask: url("/media/resultats-immo/meta-mask.svg") center / contain no-repeat;
+}
+
+.ri-meta__ping {
+  --face: #3fd893;
+  --side: #087a48;
+  --r: 50%;
+  left: 0.74em;
+  top: 0.1em;
+  width: 0.16em;
+  height: 0.16em;
+}
+
 /* maison */
 .ri-house {
   --face: var(--i3-o);
@@ -351,6 +413,16 @@
 
   to {
     transform: rotateX(-4deg) rotateY(30deg);
+  }
+}
+
+@keyframes ri-turn-meta {
+  from {
+    transform: rotateX(-10deg) rotateY(-26deg);
+  }
+
+  to {
+    transform: rotateX(-5deg) rotateY(24deg);
   }
 }
 

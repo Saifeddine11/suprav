@@ -2,7 +2,7 @@
  * Icônes 3D de la page résultats immobilier, dans le système de /votre-projet (SystemIcons.jsx,
  * styles .i3 de landing.css) : même lumière, même flottement, mêmes couleurs.
  * Trois icônes sont reprises telles quelles (cible, barres, écrans) ; trois sont propres à la page
- * (pièce, maison, horloge), styles ri-i3 dans resultats-immo.css.
+ * (pièce, logo Meta, maison, horloge), styles ri-i3 dans resultats-immo.css.
  * Elles ne s'animent que lorsque leur bloc porte data-live (voir liveScene.js).
  */
 import SystemIcon from '../../components/landing/SystemIcons.jsx'
@@ -31,6 +31,18 @@ function CoinIcon() {
       <Slab className="ri-coin__in" layers={2} step={0.02} z={0.2}>
         <span className="ri-coin__sym">€</span>
       </Slab>
+    </span>
+  )
+}
+
+/* Leads : le logo Meta en relief, qui pivote, avec une pastille qui flotte (un nouveau contact). */
+function MetaIcon() {
+  return (
+    <span className="i3__rig ri-rig ri-rig--meta">
+      <Slab className="ri-meta" layers={10} step={0.02} />
+      <span className="i3-float" style={{ '--delay': '-1s' }}>
+        <Slab className="ri-meta__ping" layers={4} step={0.02} z={0.3} />
+      </span>
     </span>
   )
 }
@@ -68,10 +80,10 @@ function ClockIcon() {
   )
 }
 
-const OWN = { coin: CoinIcon, house: HouseIcon, clock: ClockIcon }
+const OWN = { coin: CoinIcon, meta: MetaIcon, house: HouseIcon, clock: ClockIcon }
 const SHARED = { leads: 'ads', roi: 'crm', relance: 'site' }
 
-/** Icône 3D décorative ; `name` ∈ coin | leads | roi | house | relance | clock. */
+/** Icône 3D décorative ; `name` ∈ coin | meta | leads | roi | house | relance | clock. */
 export default function ImmoIcon({ name }) {
   if (SHARED[name]) return <SystemIcon name={SHARED[name]} />
   const Icon = OWN[name] || CoinIcon

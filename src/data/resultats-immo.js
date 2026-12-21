@@ -13,12 +13,12 @@ export const CHIFFRES = [
   {
     id: 'cpl',
     titre: 'Coût par lead',
-    affiche: '15,51\u00a0€',
-    cible: 15.51,
-    decimales: 2,
+    affiche: '8\u00a0€',
+    cible: 8,
+    decimales: 0,
     avant: '',
     apres: '\u00a0€',
-    legende: "coût moyen d'un contact acheteur",
+    legende: 'par lead très qualifié, potentiel acheteur',
   },
   {
     id: 'leads',
