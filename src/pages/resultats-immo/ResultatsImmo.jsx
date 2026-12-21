@@ -5,7 +5,7 @@ import PageSEO from '../../components/PageSEO.jsx'
 import PageLayout from '../../layouts/PageLayout.jsx'
 import MediaCloudsSection from '../../components/landing/MediaCloudsSection.jsx'
 import LandingFooter from '../../components/landing/LandingFooter.jsx'
-import { HandNote, MaskLines, Reveal, Scribble } from '../../components/landing/LandingPrimitives.jsx'
+import { MaskLines, Reveal, Scribble } from '../../components/landing/LandingPrimitives.jsx'
 import {
   DURATION,
   EASE,
@@ -25,6 +25,8 @@ import {
 import ImmoFinder from './ImmoFinder.jsx'
 import ImmoIcon from './ImmoIcons.jsx'
 import { liveScene } from './liveScene.js'
+import StickyCta from './StickyCta.jsx'
+import { Demarrage, Services } from './Sections.jsx'
 import '../../styles/landing.css'
 import './resultats-immo.css'
 
@@ -38,7 +40,7 @@ import './resultats-immo.css'
 const SITE = 'https://www.suprav3.com'
 const [CPL, LEADS, ROI] = CHIFFRES
 const sp = (s) => s.replace(/[\u00a0\u202f]/g, ' ')
-const DESC = `Meta Ads pour ${CLIENT} à Marrakech : ${sp(LEADS.affiche)} contacts acheteurs, ${sp(CPL.affiche)} par lead, ROI ${sp(ROI.affiche)}. Les vidéos publicitaires et la méthode en 3 vagues.`
+const DESC = `Meta Ads immobilier à Marrakech pour ${CLIENT} : ${sp(LEADS.affiche)} contacts acheteurs, ${sp(CPL.affiche)} par lead, ROI ${sp(ROI.affiche)}. Les vidéos publicitaires et la méthode en 3 vagues.`
 const SEO = {
   title: `Résultats Meta Ads immobilier : ${sp(LEADS.affiche)} leads à ${sp(CPL.affiche)}`,
   description: DESC,
@@ -55,17 +57,15 @@ const SEO = {
   },
 }
 
-const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
-/* Format attendu par le bandeau vidéo de /votre-projet : l'angle et la durée en pastille sur la carte. */
-const EMARA = new Set(VIDEOS.map((v) => v.id))
+/* Format attendu par le bandeau vidéo de /votre-projet, sans pastille de titre sur les cartes. */
+const MAIN_CLIENT = new Set(VIDEOS.map((v) => v.id))
 const ALL_VIDEOS = new Map([...VIDEOS, ...OFF_MARKET_VIDEOS, YOUSSRA_VIDEO, ...AUTRES_VIDEOS].map((v) => [v.id, v]))
-const who = (v) => [v.client || (EMARA.has(v.id) ? CLIENT : ''), v.client ? '' : v.angle].filter(Boolean).join(', ')
+const who = (v) => [v.client || (MAIN_CLIENT.has(v.id) ? CLIENT : ''), v.client ? '' : v.angle].filter(Boolean).join(', ')
 const REELS = BANDE.map((id) => ALL_VIDEOS.get(id)).map((v) => ({
   id: v.id,
   videoSrc: v.src,
   poster: v.poster,
   ariaLabel: `Regarder la pub « ${v.titre} » (${who(v)}, ${v.duree} secondes)`,
-  stat: { value: v.angle, label: mmss(v.duree) },
 }))
 
 /* ---------- compteurs : de 0 au texte exact du fichier de données ---------- */
@@ -154,8 +154,6 @@ function Ouverture() {
           ))}
         </motion.dl>
         <motion.p className="ri-src" {...enter(0.8)}>{SOURCE}</motion.p>
-
-        <HandNote arrow="down" className="lp-open__note" delay={1.5}>{OUVERTURE.note}</HandNote>
       </div>
     </section>
   )
@@ -230,16 +228,19 @@ export default function ResultatsImmo() {
     <PageLayout footer={null} topNavbar={false} mobileNav={false}>
       <LandingMotionContext.Provider value={motionSettings}>
         <PageSEO {...SEO} path={PATH} />
-        <div className="lp lp--top">
+        <div className="lp lp--top ri-top">
           <Ouverture />
         </div>
-        <div className="lp-reels" style={{ '--lp-reels-count': REELS.length }}>
+        <div className="lp-reels ri-reels" style={{ '--lp-reels-count': REELS.length }}>
           <MediaCloudsSection items={REELS} showHeader={false} />
         </div>
         <article className="lp" aria-label="Lancer votre programme avec Supra v3">
           <ImmoFinder anchorId={FORM_ANCHOR} />
           <Methode />
+          <Services />
+          <Demarrage />
           <ImmoFinder anchorId={`${FORM_ANCHOR}-bas`} />
+          <StickyCta formAnchor={FORM_ANCHOR} />
         </article>
         <LandingFooter />
       </LandingMotionContext.Provider>

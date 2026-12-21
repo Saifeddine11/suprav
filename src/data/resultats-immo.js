@@ -1,5 +1,5 @@
 /*
- * Résultats immobilier (Emara Estates × Supra v3) : seule source des chiffres, des vidéos et de la méthode
+ * Résultats immobilier (un client de Supra v3, non nommé sur la page) : seule source des chiffres, des vidéos et de la méthode
  * de la page /resultats/immobilier.
  *
  * Chiffres : `affiche` est le texte exact montré à la fin du compteur (ne pas arrondir ni recalculer).
@@ -7,7 +7,8 @@
  * Espaces : \u202f entre les milliers, \u00a0 avant « € » et après « × » (pas de retour à la ligne au milieu).
  */
 
-export const CLIENT = 'Emara Estates'
+/* Le client n'est pas nommé sur la page publique. */
+export const CLIENT = 'un de nos clients'
 
 export const CHIFFRES = [
   {
@@ -43,7 +44,7 @@ export const CHIFFRES = [
 ]
 
 export const SOURCE =
-  "Meta Ads, compte Emara Estates, du 1er juin au 27 novembre 2026. ROI : chiffre d'affaires des ventes (90 appartements, prix moyen 160\u202f000\u00a0€, chiffres Emara Estates) divisé par le budget publicitaire."
+  "Meta Ads, compte publicitaire d'un de nos clients, du 1er juin au 27 novembre 2026. ROI : chiffre d'affaires des ventes (90 appartements, prix moyen 160\u202f000\u00a0€, chiffres du client) divisé par le budget publicitaire."
 
 /*
  * Vidéos (verticales, 720×1280, compressées). Pour en ajouter une : déposer le .mp4 et son affiche .jpg
@@ -52,20 +53,20 @@ export const SOURCE =
 const M = '/media/resultats-immo'
 const v = (fichier, angle, titre, duree) => ({ id: fichier, angle, titre, duree, src: `${M}/${fichier}.mp4`, poster: `${M}/${fichier}.jpg` })
 
-/* Les publicités Meta Ads d'Emara Estates (le compte des 3 chiffres). */
+/* Les publicités Meta Ads du client des 3 chiffres. */
 export const VIDEOS = [
-  v('emara-art-de-vivre', 'Art de vivre', "Marrakech, l'art de vivre et la marque Emara", 34),
-  v('emara-visite', "Preuve à l'appui", "Visite d'un appartement : matériaux, équipements, service, localisation", 26),
-  v('emara-se-projeter', 'Se projeter', 'Une question pour se projeter, puis la résidence et le quartier', 32),
-  v('emara-urgence', 'Urgence (FOMO)', 'Le programme est un succès, il reste encore du choix', 20),
-  v('emara-localisation', 'Localisation', "Guéliz d'abord, puis la piscine, le rooftop et la salle de sport", 27),
-  v('emara-residence-boutique', 'Le concept', 'Une résidence boutique : haut standing et conciergerie intégrée', 26),
-  v('emara-investir', 'Investir', 'Un appartement sans effort : localisation, haut standing, conciergerie', 24),
-  v('emara-journal', 'Rendement locatif', 'Le journal, le rendement locatif et le prix au mètre carré', 25),
+  v('pub-art-de-vivre', 'Art de vivre', "Marrakech, l'art de vivre et la marque du programme", 34),
+  v('pub-visite', "Preuve à l'appui", "Visite d'un appartement : matériaux, équipements, service, localisation", 26),
+  v('pub-se-projeter', 'Se projeter', 'Une question pour se projeter, puis la résidence et le quartier', 32),
+  v('pub-urgence', 'Urgence (FOMO)', 'Le programme est un succès, il reste encore du choix', 20),
+  v('pub-localisation', 'Localisation', "Guéliz d'abord, puis la piscine, le rooftop et la salle de sport", 27),
+  v('pub-residence-boutique', 'Le concept', 'Une résidence boutique : haut standing et conciergerie intégrée', 26),
+  v('pub-investir', 'Investir', 'Un appartement sans effort : localisation, haut standing, conciergerie', 24),
+  v('pub-journal', 'Rendement locatif', 'Le journal, le rendement locatif et le prix au mètre carré', 25),
 ]
 
 /*
- * Pubs de Faissal pour Off Market Properties (en néerlandais) : un autre client que la campagne Emara,
+ * Pubs de Faissal pour Off Market Properties (en néerlandais) : un autre client que celui des 3 chiffres,
  * sans lien avec les 3 chiffres. La pastille de la carte porte le nom du client.
  */
 const OFF_MARKET = 'Off Market Properties'
@@ -74,7 +75,7 @@ export const OFF_MARKET_VIDEOS = [
   { ...v('offmarket-sport', OFF_MARKET, "Ce que le sport et l'immobilier ont en commun", 40), client: OFF_MARKET },
 ]
 
-/* Autres films immobiliers de Supra v3, hors campagne Emara (dans la bande, sans lien avec les chiffres). */
+/* Autres films immobiliers de Supra v3, hors campagne des 3 chiffres (dans la bande, sans lien avec les chiffres). */
 export const AUTRES_VIDEOS = [
   v('villa-mysk', 'Home tour', 'La villa Mysk, pièce par pièce', 41),
   v('villa-amelkis', 'Home tour', 'Une villa à Amelkis, de la piscine au salon', 32),
@@ -88,24 +89,24 @@ export const YOUSSRA_VIDEO = {
 }
 
 /*
- * Ordre de la bande vidéo : les pubs Emara (présentées par Ehab) sont intercalées avec les autres,
+ * Ordre de la bande vidéo : les pubs du client des 3 chiffres (présentées par Ehab) sont intercalées avec les autres,
  * jamais plus de deux d'affilée (la bande tourne en boucle : la dernière touche la première).
  */
 export const BANDE = [
-  'emara-art-de-vivre',
+  'pub-art-de-vivre',
   'youssra-cle-en-main',
-  'emara-visite',
+  'pub-visite',
   'offmarket-faissal',
-  'emara-se-projeter',
+  'pub-se-projeter',
   'villa-mysk',
-  'emara-urgence',
-  'emara-localisation',
+  'pub-urgence',
+  'pub-localisation',
   'villas-pub-nl',
-  'emara-residence-boutique',
+  'pub-residence-boutique',
   'offmarket-sport',
-  'emara-investir',
+  'pub-investir',
   'villa-amelkis',
-  'emara-journal',
+  'pub-journal',
 ]
 
 /* Image de partage (réseaux sociaux) : l'affiche de la visite, recadrée en 1200×630. */
@@ -138,12 +139,11 @@ export const VAGUES = [
 export const PATH = '/resultats/immobilier'
 
 export const OUVERTURE = {
-  eyebrow: 'Meta Ads • Immobilier • Emara Estates',
+  eyebrow: 'Meta Ads • Immobilier • Marrakech',
   /* Deux lignes ; chaque ligne en deux rangées (empilées sur mobile), la première rangée en retrait. */
   title: [['Des vidéos', 'qui font'], ['venir des']],
   highlight: 'acheteurs.',
-  lead: 'Campagne Meta Ads pour Emara Estates, à Marrakech. Les vrais chiffres, les vraies pubs.',
-  note: 'nos pubs immobilières',
+  lead: 'Campagne Meta Ads pour un de nos clients, à Marrakech. Tournage, montage, publicités : on fait tout.',
 }
 
 export const APPEL = {
@@ -189,4 +189,46 @@ export const METHODE = {
   eyebrow: 'La méthode',
   title: ['Trois vagues,', 'pas une seule pub.'],
   text: 'Du 1er juin au 27 novembre 2026, la campagne a avancé par vagues.',
+}
+
+/* Barre d'action collée en bas de l'écran (StickyCta.jsx). */
+export const STICKY = {
+  title: 'À votre tour ?',
+  sub: 'Tournage, montage, pubs Meta : on fait tout.',
+  button: 'Je lance mes pubs',
+}
+
+/*
+ * « On fait tout » : la fiche de présentation Supra v3 (stratégie, tournage, pubs, CRM, site, réseaux)
+ * ramenée à l'immobilier. Une carte par métier, icône 3D en tête.
+ */
+export const SERVICES = {
+  eyebrow: 'Ce que nous faisons',
+  title: ['On fait tout,', 'du brief aux leads.'],
+  text: [
+    'Un seul interlocuteur, du premier brief à la diffusion.',
+    "Il centralise vos demandes, vos retours et vos validations, puis coordonne toute l'équipe.",
+  ],
+  items: [
+    { id: 'strategie', icon: 'leads', label: 'Stratégie & scripts', text: 'On fixe les priorités avec vous, puis on écrit les scripts, les accroches et les textes des pubs.' },
+    { id: 'tournage', icon: 'video', label: 'Tournage & montage', text: 'Nos trois cadreurs filment le programme, les visites et le quartier. Direction artistique et montage inclus.' },
+    { id: 'pubs', icon: 'meta', label: 'Pubs & mesure', text: 'On teste plusieurs accroches sur Meta, TikTok ou Snapchat et on garde celles qui font venir des acheteurs.' },
+    { id: 'crm', icon: 'roi', label: 'Suivi des leads', text: 'On installe votre CRM pour centraliser les contacts acheteurs et suivre chaque demande.' },
+    { id: 'site', icon: 'relance', label: 'Site & identité', text: 'Logo, charte, site du programme et référencement Google.' },
+    { id: 'reseaux', icon: 'clock', label: 'Réseaux sociaux', text: 'On programme les publications et on anime la communauté autour du programme.' },
+  ],
+}
+
+/* Passage à l'action : les 4 étapes pour démarrer et pourquoi le faire maintenant. */
+export const DEMARRAGE = {
+  eyebrow: 'Comment on démarre',
+  title: ['Valider, signer,', 'lancer.'],
+  steps: ['Validation des modalités', 'Signature du bon de commande', 'Réservation des ressources', 'Lancement des campagnes'],
+  whyTitle: 'Pourquoi agir maintenant ?',
+  why: [
+    'Chaque semaine de décalage repousse vos premiers contacts acheteurs.',
+    "Un lancement rapide vous donne l'avance commerciale sur votre programme.",
+    "L'équipe et le tournage peuvent être réservés dès le prochain cycle.",
+  ],
+  quote: 'Quand le cadre est clair, la décision devient naturelle.',
 }

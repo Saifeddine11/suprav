@@ -81,9 +81,9 @@ function ClockIcon() {
 }
 
 const OWN = { coin: CoinIcon, meta: MetaIcon, house: HouseIcon, clock: ClockIcon }
-const SHARED = { leads: 'ads', roi: 'crm', relance: 'site' }
+const SHARED = { leads: 'ads', roi: 'crm', relance: 'site', video: 'video' }
 
-/** Icône 3D décorative ; `name` ∈ coin | meta | leads | roi | house | relance | clock. */
+/** Icône 3D décorative ; `name` ∈ coin | meta | video | leads | roi | house | relance | clock. */
 export default function ImmoIcon({ name }) {
   if (SHARED[name]) return <SystemIcon name={SHARED[name]} />
   const Icon = OWN[name] || CoinIcon
