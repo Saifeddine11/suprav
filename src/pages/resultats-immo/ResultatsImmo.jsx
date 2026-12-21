@@ -19,7 +19,7 @@ import {
 import { FORM_ANCHOR } from '../../data/landingContent.js'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js'
 import {
-  CHIFFRES, CLIENT, METHODE, OG_IMAGE, OUVERTURE, PATH, SOURCE, VAGUES, VIDEOS,
+  CHIFFRES, CLIENT, METHODE, OFF_MARKET_VIDEOS, OG_IMAGE, OUVERTURE, PATH, SOURCE, VAGUES, VIDEOS,
 } from '../../data/resultats-immo.js'
 import ImmoFinder from './ImmoFinder.jsx'
 import ImmoIcon from './ImmoIcons.jsx'
@@ -56,11 +56,11 @@ const SEO = {
 
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 /* Format attendu par le bandeau vidéo de /votre-projet : l'angle et la durée en pastille sur la carte. */
-const REELS = VIDEOS.map((v) => ({
+const REELS = [...VIDEOS, ...OFF_MARKET_VIDEOS].map((v) => ({
   id: v.id,
   videoSrc: v.src,
   poster: v.poster,
-  ariaLabel: `Regarder la pub « ${v.titre} » (${v.angle}, ${v.duree} secondes)`,
+  ariaLabel: `Regarder la pub « ${v.titre} » (${v.client || `${CLIENT}, ${v.angle}`}, ${v.duree} secondes)`,
   stat: { value: v.angle, label: mmss(v.duree) },
 }))
 

@@ -64,6 +64,16 @@ export const VIDEOS = [
   v('emara-journal', 'Rendement locatif', 'Le journal, le rendement locatif et le prix au mètre carré', 25),
 ]
 
+/*
+ * Pubs de Faissal pour Off Market Properties (en néerlandais) : un autre client que la campagne Emara,
+ * sans lien avec les 3 chiffres. La pastille de la carte porte le nom du client.
+ */
+const OFF_MARKET = 'Off Market Properties'
+export const OFF_MARKET_VIDEOS = [
+  { ...v('offmarket-faissal', OFF_MARKET, 'Faissal se présente : des biens hors marché à Marrakech', 30), client: OFF_MARKET },
+  { ...v('offmarket-sport', OFF_MARKET, "Ce que le sport et l'immobilier ont en commun", 40), client: OFF_MARKET },
+]
+
 /* Autres films immobiliers de Supra v3, hors campagne Emara (affichés à part, sans lien avec les chiffres). */
 export const AUTRES_VIDEOS = [
   v('villa-mysk', 'Home tour', 'La villa Mysk, pièce par pièce', 41),
@@ -106,7 +116,7 @@ export const OUVERTURE = {
   title: [['Des vidéos', 'qui font'], ['venir des']],
   highlight: 'acheteurs.',
   lead: 'Campagne Meta Ads pour Emara Estates, à Marrakech. Les vrais chiffres, les vraies pubs.',
-  note: 'les pubs de la campagne',
+  note: 'nos pubs immobilières',
 }
 
 export const APPEL = {
