@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 // eslint-disable-next-line no-unused-vars
 import { motion } from 'motion/react'
 import PageSEO from '../../components/PageSEO.jsx'
@@ -105,6 +105,8 @@ function Ouverture() {
   const { refs, done } = useCounters(animate && !frozen)
   const kpisRef = useRef(null)
   useScrollScene(kpisRef, liveScene)
+  const srcRef = useRef(null)
+  useScrollScene(srcRef, liveScene)
 
   const enter = (delay, y = 16) => ({
     initial: play ? { opacity: 0, y } : false,
@@ -149,11 +151,25 @@ function Ouverture() {
                 <span className="lp-sr">{c.affiche}</span>
                 <span aria-hidden="true" ref={(el) => { refs.current[i] = el }}>{c.affiche}</span>
               </dd>
-              <dd className="ri-kpi__l">{c.legende}</dd>
+              <dd className="ri-kpi__l">
+                {c.souligne ? (
+                  <><span className="ri-mark">{c.souligne}</span>{c.legende.slice(c.souligne.length)}</>
+                ) : c.legende}
+              </dd>
             </div>
           ))}
         </motion.dl>
-        <motion.p className="ri-src" {...enter(0.8)}>{SOURCE}</motion.p>
+        <motion.p ref={srcRef} className="ri-src" {...enter(0.8)}>
+          <span className="lp-sr">{SOURCE}</span>
+          <span aria-hidden="true">
+            {SOURCE.split(' ').map((w, i, all) => (
+              <Fragment key={i}>
+                <span className="ri-wave" style={{ '--i': i }}>{w}</span>
+                {i < all.length - 1 ? ' ' : null}
+              </Fragment>
+            ))}
+          </span>
+        </motion.p>
       </div>
     </section>
   )

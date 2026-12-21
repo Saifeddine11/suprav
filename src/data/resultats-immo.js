@@ -20,6 +20,7 @@ export const CHIFFRES = [
     avant: '',
     apres: '\u00a0€',
     legende: 'par lead très qualifié, potentiel acheteur',
+    souligne: 'par lead très qualifié',
   },
   {
     id: 'leads',
@@ -44,7 +45,7 @@ export const CHIFFRES = [
 ]
 
 export const SOURCE =
-  "Meta Ads, compte publicitaire d'un de nos clients, du 1er juin au 27 novembre 2026. ROI : chiffre d'affaires des ventes (90 appartements, prix moyen 160\u202f000\u00a0€, chiffres du client) divisé par le budget publicitaire."
+  "Meta Ads, compte publicitaire d'un de nos clients, du 1er juin au 27 novembre 2026. ROI\u00a0: chiffre d'affaires des ventes (90 appartements, prix moyen 160\u202f000\u00a0€, chiffres du client) divisé par le budget publicitaire."
 
 /*
  * Vidéos (verticales, 720×1280, compressées). Pour en ajouter une : déposer le .mp4 et son affiche .jpg

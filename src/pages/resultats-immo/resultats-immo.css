@@ -160,7 +160,59 @@
   line-height: 1.55;
   text-align: center;
   text-wrap: balance;
-  color: var(--lp-ink-faint);
+  color: var(--lp-ink-soft);
+}
+
+/* « par lead très qualifié » : trait vert tracé sous la légende une fois le comptage fini */
+.lp .ri-mark {
+  font-weight: 700;
+  color: var(--k-dark);
+  background: linear-gradient(var(--k-solid), var(--k-solid)) 0 100% / 0% 2px no-repeat;
+  padding-bottom: 1px;
+  transition: background-size 0.9s var(--lp-ease) 0.3s;
+}
+
+.lp .ri-kpis.is-done .ri-mark {
+  background-size: 100% 2px;
+}
+
+/* note de source : une vague passe sur les mots, de gauche à droite, pour inviter à la lire */
+.lp .ri-src .ri-wave {
+  display: inline-block;
+  opacity: 0.62;
+}
+
+.lp .ri-src[data-live] .ri-wave {
+  animation: ri-wave 6.5s ease-in-out infinite;
+  animation-delay: calc(1.2s + var(--i) * 0.085s);
+}
+
+@keyframes ri-wave {
+  0%,
+  13%,
+  100% {
+    opacity: 0.62;
+    transform: translateY(0);
+  }
+  5% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp .ri-src[data-live] .ri-wave {
+    animation: none;
+  }
+
+  .lp .ri-src .ri-wave {
+    opacity: 1;
+  }
+
+  .lp .ri-mark {
+    transition: none;
+    background-size: 100% 2px;
+  }
 }
 
 /* ---------- la méthode : 3 blocs empilés, texte toujours lisible ---------- */
